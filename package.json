@@ -1,0 +1,16 @@
+{
+  "name": "job-scout",
+  "private": true,
+  "scripts": {
+    "dev:mock": "cd mock-site && npm run dev",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:desktop": "cd desktop && npm run dev",
+    "dev": "concurrently --prefix-colors magenta,cyan,green \"npm run dev:mock\" \"npm run dev:backend\" \"npm run dev:desktop\"",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "install:all": "npm install && cd mock-site && npm install && cd ../backend && npm install && cd ../desktop && npm install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

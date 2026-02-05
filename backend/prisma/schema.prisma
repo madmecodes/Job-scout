@@ -1,0 +1,103 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+model Profile {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @default("")
+  skills    String[]
+  yearsExp  Int      @default(0)
+  education String   @default("")
+  bio       String                      @default("")
+  resume    String                      @default("")
+  embedding Unsupported("vector(192)")?
+  createdAt DateTime                    @default(now())
+  updatedAt DateTime                    @updatedAt
+}
+
+model Job {
+  id              String                 @id @default(cuid())
+  url             String
+  title           String                 @default("")
+  company         String                 @default("")
+  description     String                 @default("")
+  requiredSkills  String[]               @default([])
+  preferredSkills String[]               @default([])
+  experience      String                 @default("")
+  education       String                 @default("")
+  responsibilities String[]              @default([])
+  embedding       Unsupported("vector(192)")?
+  status          String                 @default("pending") // pending | scraping | analyzing | done | error
+  errorMessage    String?
+  appliedAt       DateTime?
+  scrapedAt       DateTime               @default(now())
+  formFields      FormField[]
+  mapping         FieldMapping[]
+  analysis        AnalysisResult?
+  application     Application?
+}
+
+model FormField {
+  id          String         @id @default(cuid())
+  jobId       String
+  name        String
+  label       String         @default("")
+  type        String         // text | email | tel | url | select | textarea | file | checkbox | radio
+  placeholder String         @default("")
+  options     String[]       @default([])
+  required    Boolean        @default(false)
+  job         Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  mapping     FieldMapping[]
+}
+
+model FieldMapping {
+  id          String    @id @default(cuid())
+  jobId       String
+  formFieldId String
+  mappedValue String    @default("")
+  confidence  Float     @default(0)
+  reasoning   String    @default("")
+  job         Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  formField   FormField @relation(fields: [formFieldId], references: [id], onDelete: Cascade)
+}
+
+model AnalysisResult {
+  id              String   @id @default(cuid())
+  jobId           String   @unique
+  overallScore    Float    @default(0)
+  skillMatch      Float    @default(0)
+  experienceScore Float    @default(0)
+  educationScore  Float    @default(0)
+  projectFit      Float    @default(0)
+  suggestions     Json     @default("[]")
+  skillGaps       Json     @default("[]")
+  createdAt       DateTime @default(now())
+  job             Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model Application {
+  id              String   @id @default(cuid())
+  jobId           String   @unique
+  firstName       String   @default("")
+  lastName        String   @default("")
+  email           String   @default("")
+  phone           String   @default("")
+  linkedinUrl     String   @default("")
+  githubUrl       String   @default("")
+  yearsExperience String   @default("")
+  educationLevel  String   @default("")
+  skills          String[] @default([])
+  resume          String   @default("")
+  coverLetter     String   @default("")
+  referralSource  String   @default("")
+  appliedAt       DateTime @default(now())
+  job             Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
