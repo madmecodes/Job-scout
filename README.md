@@ -4,6 +4,13 @@ An AI-powered desktop app that automates job applications. Paste a job URL, and 
 
 ---
 
+## Quick Demo
+
+
+https://github.com/user-attachments/assets/7a824b2c-da5f-462f-8226-06ae81728658
+
+
+
 ## How It Works
 
 ### Phase 1: Submit Job URL
